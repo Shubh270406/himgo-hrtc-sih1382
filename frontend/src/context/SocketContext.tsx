@@ -13,11 +13,22 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [isConnected, setIsConnected] = useState<boolean>(false);
 
   useEffect(() => {
-    const socketTarget = (import.meta as any).env?.VITE_SOCKET_URL || window.location.origin;
+    const rawTarget = (import.meta as any).env?.VITE_SOCKET_URL;
+    
+    // On production static hosts without explicit WSS URL, bypass direct Socket.IO connection
+    if (!rawTarget && typeof window !== 'undefined' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      console.log('[Socket.IO] Static hosting mode: Using client-side autonomous engine');
+      setIsConnected(false);
+      return;
+    }
+
+    const socketTarget = rawTarget || window.location.origin;
     const socketInstance = io(socketTarget, {
       transports: ['websocket', 'polling'],
       autoConnect: true,
       reconnection: true,
+      reconnectionAttempts: 3,
+      timeout: 4000,
     });
 
     socketInstance.on('connect', () => {
@@ -30,12 +41,17 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setIsConnected(false);
     });
 
+    socketInstance.on('connect_error', () => {
+      setIsConnected(false);
+    });
+
     setSocket(socketInstance);
 
     return () => {
       socketInstance.disconnect();
     };
   }, []);
+
 
   return (
     <SocketContext.Provider value={{ socket, isConnected }}>
