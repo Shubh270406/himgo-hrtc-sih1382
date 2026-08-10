@@ -17,8 +17,9 @@ import { gpsSimulator } from './services/gpsSimulator';
 dotenv.config();
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3001;
+const PORT = Number(process.env.PORT) || 8080;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+
 
 // Middleware
 app.use(cors({
