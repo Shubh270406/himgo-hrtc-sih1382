@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: himgo-backend-api
+    env: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: PORT
+        value: 3001
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        value: https://himgo-hrtc-sih1382.web.app
